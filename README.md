@@ -19,7 +19,7 @@ The name of the Windows export would be of type `Windows Desktop` and have the n
 
 Once you verify that `export_presets.cfg` is located in the same directory as your `project.godot` file, you can push your changes.
 
-### Step 2: Setup Worfklow on GitHub
+### Step 2: Setup Workflow on GitHub
 
 Add the following workflow file to your repository. An example file name would be `.github/workflows/build.yml`
 
@@ -37,7 +37,7 @@ jobs:
       matrix:
         platform: [linux, windows, mac]
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           lfs: true
       - name: Build
@@ -48,13 +48,13 @@ jobs:
           preset: ${{ matrix.platform }}
           debugMode: "true"
       - name: Upload Artifact
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: Client - ${{ matrix.platform }}
-          path: ${{ github.workspace }}/${{ steps.build.outputs.build }}
+          path: ${{ steps.build.outputs.build }}
 ```
 
-#### Workflow Explaination
+#### Workflow Explanation
 
 This workflow has three steps:
 - **Checkout**: The Checkout step clones the project on the GitHub actions runner.
@@ -62,7 +62,7 @@ This workflow has three steps:
 - **Upload Artifact**: The Upload Artifact step uploads the output from the build step.
   > You could also use something like [softprops/action-gh-release](https://github.com/softprops/action-gh-release) to create automated releases of your game, instead of just uploading it as a artifact.
 
-**Matrix Explaination**: The matrix object runs the job for EACH possible value. So in this job, we are using a `platform` matrix to automatically run our workflow for the values `linux`, `windows`, and `mac`.
+**Matrix Explanation**: The matrix object runs the job for EACH possible value. So in this job, we are using a `platform` matrix to automatically run our workflow for the values `linux`, `windows`, and `mac`.
 
 #### Simple Changes
 
@@ -91,14 +91,14 @@ Additionally if you are not using a matrix, you can set the export preset as the
 
 ##### Change Project Name
 
-To change the export name, you can the `name` parameter to whatever you want your project to export as.
+The exported filename is controlled by the `export_path` in your `export_presets.cfg` preset, not by this action. The `name` input is only used as a label in the build log.
 
 ```yaml
       - name: Build
         id: build
         uses: felix-schindler/build-godot-action@v2.0.0
         with:
-          name: test # This project will export with the name "test"
+          name: test # Only shown in the build log
 ```
 
 ##### Disable Debug Mode
@@ -137,7 +137,7 @@ Now, whenever you make a push or pull request in that repository, GitHub Actions
 
 ## Usage
 
-This action will create a `build` folder an outputed build. You must have the export preset configured for the target platform to successfully export.
+This action creates a `build` folder inside the project directory (or uses the `export_path` from your preset). You must have the export preset configured for the target platform to successfully export.
 
 Example:
 
@@ -151,9 +151,11 @@ steps:
 
 ### Inputs
 
-#### name **required**
+#### name
 
-    The name of the exported package/binary
+    *Optional*
+
+    Label shown in the build log. The exported filename comes from the preset's `export_path`.
 
 #### preset **required**
 
@@ -163,7 +165,7 @@ steps:
 
     *Optional*
 
-    Boolean value, when set to true, builds artficat zip file.
+    Boolean value, when set to true, builds artifact zip file.
 
 #### projectDir
 
@@ -181,8 +183,8 @@ steps:
 
 #### build
 
-    The location the outputed build is placed relative to GitHub Workspace.
+    The absolute path to the build directory.
 
 #### artifact
 
-    The location the outputed artifact is placed relative to GitHub Workspace.
+    The location of the artifact zip, relative to the GitHub Workspace.

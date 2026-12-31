@@ -3,8 +3,9 @@ description: "Build a Godot project for multiple platforms"
 author: josephbmanley
 inputs:
   name:
-    description: 'Name of the exported binary'
-    required: true
+    description: 'Optional label for build logs; output filename comes from the export preset''s export_path'
+    required: false
+    default: ""
   preset:
     description: 'Name of the preset in `export_presets.cfg` to use'
     required: true
